@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --bg-color: #121212;
+    --card-bg: #1e1e1e;
+    --border-color: #333;
+    --accent-color: #a93226;
+    --accent-hover: #cd6155;
+    --text-primary: #e0e0e0;
+    --text-secondary: #aaa;
+    --gold-text: #f39c12;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 15px;
+    line-height: 1.6;
+  }
+
+  .nav-container {
+    background-color: #1a1a1a;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .main-nav {
+    display: flex;
+    background-color: #141414;
+    border-bottom: 2px solid var(--accent-color);
+    flex-wrap: wrap;
+  }
+
+  .main-nav-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+
+  .main-nav-btn:hover {
+    color: #fff;
+    background-color: #252525;
+  }
+
+  .main-nav-btn.active {
+    background-color: var(--accent-color);
+    color: #fff !important;
+  }
+
+  .sub-nav-wrapper {
+    background-color: #222222;
+    padding: 8px 12px;
+    border-top: 1px solid #2a2a2a;
+  }
+
+  .sub-nav {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sub-nav.active {
+    display: flex !important;
+  }
+
+  .sub-nav-btn {
+    background-color: #2d2d2d;
+    color: var(--text-secondary);
+    border: 1px solid #3a3a3a;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+
+  .sub-nav-btn:hover {
+    background-color: #383838;
+    color: #fff;
+  }
+
+  .sub-nav-btn.active {
+    background-color: var(--gold-text) !important;
+    color: #121212 !important;
+    border-color: var(--gold-text) !important;
+    font-weight: bold;
+  }
+
+  .tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .tab-content.active {
+    display: block !important;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  h1, h2, h3 { color: #fff; margin-top: 0; }
+  h1 { border-bottom: 1px solid #444; padding-bottom: 10px; }
+  h2 { color: var(--gold-text); border-left: 4px solid var(--accent-color); padding-left: 10px; margin-top: 20px; }
+  h3 { color: var(--accent-hover); }
+
+  .summary-box {
+    background-color: #252525;
+    border-left: 4px solid var(--gold-text);
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .summary-box ul { margin: 0; padding-left: 20px; }
+  .summary-box li { margin-bottom: 6px; }
+
+  .timeline {
+    border-left: 2px solid #444;
+    padding-left: 15px;
+    margin-left: 10px;
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -21px;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent-color);
+  }
+
+  .quote-box {
+    background-color: #2a1a1a;
+    border-left: 3px solid var(--accent-color);
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-style: italic;
+    color: #ddd;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+  }
+
+  .npc-card {
+    background-color: #242424;
+    border: 1px solid #3d3d3d;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+
+  .npc-card h3 {
+    margin-bottom: 6px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 4px;
+  }
+
+  .tag {
+    display: inline-block;
+    background-color: #333;
+    color: var(--gold-text);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin-bottom: 8px;
+    margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="nav-container">
+    <div class="main-nav">
+      <button type="button" class="main-nav-btn active" data-menu="menu-session3">第三次團</button>
+      <button type="button" class="main-nav-btn" data-menu="menu-npc">NPC 圖鑑</button>
+    </div>
+
+    <div class="sub-nav-wrapper">
+      <!-- 第三次團 二級導覽列 -->
+      <div id="menu-session3" class="sub-nav active">
+        <button type="button" class="sub-nav-btn active" data-tab="tab-session3-main">總覽與金句</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-s3-scene1">場景一：戰後委託與送葬</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-s3-scene2">場景二：破敗教堂與神父</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-s3-scene3">場景三：地下室與多魯的考驗</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-s3-scene4">場景四：聖化葬禮與時光寶盒</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-s3-scene5">場景五：迷霧行軍與搜救隊</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-s3-scene6">場景六：絞刑架與領主降臨</button>
+      </div>
+
+      <!-- NPC 圖鑑 二級導覽列 (分頁明確拆解) -->
+      <div id="menu-npc" class="sub-nav">
+        <button type="button" class="sub-nav-btn" data-tab="tab-npc-house">死亡之屋</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-npc-village">巴羅維亞村</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-npc-others">其他相關人物</button>
+        <button type="button" class="sub-nav-btn" data-tab="tab-npc-mentioned">提及的重要人物</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 第三次團 主頁 (總體總結) -->
+  <div id="tab-session3-main" class="tab-content active">
+    <div class="card">
+      <h1>全日團錄總體總結 (Session 3)</h1>
+      <p><strong>遊戲時間：</strong> 奧雅拉第 28 日（第 10 個月亮）午後至夜晚</p>
+
+      <div class="summary-box">
+        <h3>1. 經歷地點</h3>
+        <ul>
+          <li><strong>巴羅維亞村（南端至北側大牧原）</strong>：經歷不死者大軍圍城後的殘破村莊，老村長科里安被處決，伊斯馬克接任村長。</li>
+          <li><strong>巴羅維亞古老教堂與地下墓室</strong>：位於鴉閣城堡山崖下方，多納維奇神父失去神力自囚於此，地下室關押著被轉化為吸血鬼衍體的兒子多魯。</li>
+          <li><strong>教堂後方墓地</strong>：神父恢復神力後，在此為前村長科里安與多魯舉行聖化安葬儀式。</li>
+          <li><strong>村北開滿羽毛花的山坡</strong>：伊莉娜與養母昔日埋下時光寶盒之地，遠眺黑暗的斯凡利奇森林。</li>
+          <li><strong>舊斯凡利奇路（Old Svalich Road）與伊夫利斯河畔</strong>：濃霧瀰漫、泥濘且無鳥鳴的危險森林道路。</li>
+          <li><strong>伊夫利斯河三岔路口（絞刑架與無名墓地）</strong>：立有古老絞刑架、11 座無名墓碑及三向路牌（巴羅維亞村、茨爾池、瓦拉基），吸血鬼領主斯特拉德駕黑馬車現身之地。</li>
+        </ul>
+      </div>
+
+      <div class="summary-box">
+        <h3>2. 遇見與提及人物</h3>
+        <ul>
+          <li><strong>巴羅維亞村重要人物</strong>：新任村長伊斯馬克（Ismark）、頸間被烙下齒痕的伊莉娜（Ireena）、身形近三米高的「戰神」帕里溫普爾（Parriwimple）、多納維奇神父（Donavich）、保持人類意志的吸血鬼衍體多魯（Doru）。</li>
+          <li><strong>途中遇見的村莊搜救隊</strong>：守衛克蕾莎（Kresa）、哈雷沙（Halesha）等人，正在搜尋圍城後失蹤的格特魯達（Gertruda）與蘭斯滕一家。</li>
+          <li><strong>吸血鬼陣營</strong>：鴉閣城堡領主斯特拉德・馮・扎羅維奇伯爵（Strahd von Zarovich）、已轉化為吸血鬼衍體並擔任馬夫的多魯好友艾舍爾（Elza）、六隻如老虎般巨大的恐狼。</li>
+          <li><strong>線索與過往提及人物</strong>：傳奇吸血鬼獵人魯道夫・範・里希滕醫生（Dr. Rudolph van Richten，化名艾拉里克）、先知伊娃夫人（Madam Eva）、手鐲銘文中的神祕名字「塔雅娜（Tatyana）」。</li>
+        </ul>
+      </div>
+
+      <div class="summary-box">
+        <h3>3. 核心線索與推進</h3>
+        <ul>
+          <li><strong>伊斯馬克的三項託付</strong>：(1) 安葬前村長科里安；(2) 離開村莊時順道前往茨爾池（Tser Pool）接受伊娃夫人占卜；(3) 護送被斯特拉德標記的伊莉娜前往瓦拉基鎮（Vallaki）的聖安德拉爾教堂避難。</li>
+          <li><strong>多魯的結局與神父復甦</strong>：多魯以強大意志抵抗鮮血誘惑，讓聖徽重現聖光並恢復人形，隨後請求眾人在他尚存人性時了結其生命。神父接回聖徽後重獲晨曦之主神力，完成聖化葬禮，並推薦克雷茲克鎮（Krezk）的聖馬可維亞修道院作為另一處庇護所。</li>
+          <li><strong>伊莉娜的身世線索</strong>：伊莉娜從童年時光寶盒中取出數百年歷史的青金石銀手鐲贈予小隊，內側刻有給「塔雅娜」的父母祝禱，暗示伊莉娜的身世絕非尋常。</li>
+          <li><strong>十字路口的領主交涉</strong>：斯特拉德駕馬車攔截小隊並提出三個問題，最終被雅律以「獻上比叛軍更有趣的演出」說服，暫時赦免伊斯馬克並允許小隊帶伊莉娜前往瓦拉基，但警告不得直接傷害他本人，臨走前在絞刑架留下絞死幻影作為警告。</li>
+        </ul>
+      </div>
+
+      <div class="summary-box">
+        <h3>4. 獲得與失去</h3>
+        <ul>
+          <li><strong>獲得事項</strong>：神父贈予瑪霖的聖徽、法術知識《遺體防腐 / 溫柔安息（Gentle Repose）》、伊莉娜贈予的百年青金石銀手鐲（刻有 Tatyana 銘文）、每人 3 日份口糧、採購的冒險物資（手繪地圖求生 +5、額外口糧等）。</li>
+          <li><strong>失去事項</strong>：射殺跟蹤野狼消耗的 1 支銀箭、埋入新時光寶盒的死亡之屋雜物與種子（共 13 件物品）。</li>
+        </ul>
+      </div>
+
+      <h2>【Session 3 金句時刻】</h2>
+      <div class="quote-box">
+        「只要人聚集埋一齊，總系會有衝突，總會有紛爭，被壓迫嘅一方總系想反抗另一方。自古以來歷史不斷系噉㗎。」
+      </div>
+      <div class="quote-box">
+        「但我今日見到，無論係科里安都好，定系多魯都好，佢哋都努力去擺脫、嘗試掙脫既定嘅命運，只可惜未必得到希望嘅美好結果。」
+      </div>
+      <div class="quote-box">
+        「巴羅維亞嘅人需要一個非常之好嘅教訓。吸血鬼衍體系其中一個可以教識佢哋聽領主話嘅課程。佢哋嘅紀律系一種仁慈，呢樣嘢好少上位者會考慮得到。」 —— 斯特拉德伯爵
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 場景一 -->
+  <div id="tab-s3-scene1" class="tab-content">
+    <div class="card">
+      <h2>場景一：巴羅維亞村戰後委託與送葬啟程</h2>
+      <p><strong>地點：</strong> 巴羅維亞村南端至村北大牧原道路</p>
+      <p><strong>登場人物：</strong> 主持人、瑪霖、瑪莎、阿榭爾、雅律・琺珂、伊斯馬克、伊莉娜</p>
+
+      <div class="summary-box">
+        <h3>【場景總結】</h3>
+        <ul>
+          <li><strong>背景現狀：</strong> 奧雅拉第 28 日，不死者大軍圍城後，斯特拉德處決了原村長科里安，扶持伊斯馬克成為新村長，並在伊莉娜頸間烙下兩個齒孔印記。</li>
+          <li><strong>三項託付：</strong> 伊斯馬克懇求小隊：(1) 協助安葬父親科里安；(2) 離村後順路前往茨爾池（Tser Pool）找伊娃夫人占卜命運；(3) 護送伊莉娜前往瓦拉基鎮（Vallaki）的聖安德拉爾教堂避難，以免村民為求自保將她綁交給斯特拉德。</li>
+          <li><strong>隊伍態度：</strong> 眾人對斯特拉德的領主審判保持理性觀察（未知全貌不予妄斷），同意協助安葬並護送伊莉娜。</li>
+        </ul>
+      </div>
+
+      <h3>【時序記錄】</h3>
+      <div class="timeline">
+        <div class="timeline-item">1. <strong>主持人</strong>交代戰後局勢：在無盡不死者大軍圍攻後，斯特拉德伯爵下令處決原村長科里安以懲戒叛軍，伊斯馬克被迫接任新村長，且斯特拉德親臨村長宅邸看中紅髮的伊莉娜，在她頸間烙下兩個齒孔印記。</div>
+        <div class="timeline-item">2. <strong>伊斯馬克</strong>痛失父親與所有革命戰友，無力親自離村，只能厚著臉皮向小隊提出三項請求：安葬前村長、順道前往茨爾池接受伊娃夫人占卜、將伊莉娜護送至受神聖力量庇護的瓦拉基鎮教堂。</div>
+        <div class="timeline-item">3. 眾人討論對斯特拉德的看法：<strong>瑪莎</strong>抱持一種近乎殘忍的天真，尚未對領主產生仇恨；<strong>阿榭爾</strong>與<strong>雅律・琺珂</strong>認為在未了解全貌前不作輕率評判，且從領主角度看，領土遭襲後採取懲戒措施並不為過，但眾人均同意眼前村民與伊莉娜需要幫助。</div>
+        <div class="timeline-item">4. 當日午後，眾人跟隨<strong>伊斯馬克</strong>與<strong>伊莉娜</strong>向村莊北邊的大牧原行進，<strong>瑪霖</strong>主動幫忙抬起科里安沉重的棺木。</div>
+        <div class="timeline-item">5. 途中眾人觀察到<strong>伊斯馬克</strong>一夜之間失去往日的少年熱血，變得疲憊而沉穩，肩頭彷彿扛起整座巴羅維亞村的重擔；他既擔憂左側伊莉娜的安危，又因前一晚與妹妹大吵一架而不敢主動搭話。</div>
+        <div class="timeline-item">6. <strong>瑪霖</strong>向伊斯馬克表達體諒，坦言若自己妹妹發生同樣的事也會做出相同選擇，伊斯馬克對此低聲致謝。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 場景二 -->
+  <div id="tab-s3-scene2" class="tab-content">
+    <div class="card">
+      <h2>場景二：破敗教堂與失落神力的神父</h2>
+      <p><strong>地點：</strong> 鴉閣城堡山崖下的巴羅維亞教堂</p>
+      <p><strong>登場人物：</strong> 小隊眾人、伊斯馬克、伊莉娜、帕里溫普爾、多納維奇神父</p>
+
+      <div class="summary-box">
+        <h3>【場景總結】</h3>
+        <ul>
+          <li><strong>教堂異狀：</strong> 教堂木柱腐朽、屋梁瀕臨坍塌，圍城後神父趕走所有人並將自己反鎖在內。</li>
+          <li><strong>關鍵情報：</strong> 外號「戰神」的帕里溫普爾交出教堂鑰匙，透露神父多日未眠未浴且遺失了發光的聖徽。神父坦白兒子多魯三個月前帶走聖徽討伐吸血鬼，六天前化為吸血鬼衍體逃回，被他引誘關入地下室，神父自此失去神力，無法為前村長舉行聖化葬禮。</li>
+        </ul>
+      </div>
+
+      <h3>【時序記錄】</h3>
+      <div class="timeline">
+        <div class="timeline-item">1. 眾人行至山坡，遠望鴉閣城堡高踞懸崖之上，山崖下方則是灰暗破敗、鐘樓屋梁搖搖欲墜的巴羅維亞教堂，屋檐破洞透出微弱燈火。</div>
+        <div class="timeline-item">2. 眾人暫時放下棺木，伊斯馬克上前敲門時，身形近三米高、外號「戰神」的<strong>帕里溫普爾</strong>從迷霧中走來。</div>
+        <div class="timeline-item">3. <strong>帕里溫普爾</strong>告知眾人：自從圍城後神父就把自己關在教堂裡，兩天前他送麵包時見神父一週未睡未洗澡，且隨身發光的聖徽不見了；帕里溫普爾將舅父給的教堂鑰匙交給眾人後便離去。</div>
+        <div class="timeline-item">4. <strong>雅律・琺珂</strong>用鑰匙開門，眾人攙扶著伊斯馬克走過散發異味的走廊，進入一片狼藉的禮拜堂——長凳翻倒破爛，燭台上插滿蠟燭試圖驅散陰影，祭壇布滿利爪抓痕，跪在祭壇後的<strong>多納維奇神父</strong>正低聲祈禱。</div>
+        <div class="timeline-item">5. 神父見到伊斯馬克與伊莉娜仍平安無事感到欣慰，但痛苦地表示自己已失去與晨曦之主的聯繫，教堂已淪為被詛咒之地，無力為科里安主持聖化葬禮。</div>
+        <div class="timeline-item">6. 神父坦白真相：三個月前兒子<strong>多魯</strong>帶著他的聖徽前往鴉閣城堡討伐吸血鬼，六天前卻被轉化為吸血鬼衍體逃回教堂。神父忍痛將其引誘監禁在地下室，從此再也感受不到神力，認為這是斯特拉德對信仰的嘲諷。</div>
+        <div class="timeline-item">7. <strong>阿榭爾</strong>出言安慰神父，肯定他將衍體困在地下室保護村民的努力，勸他勿過度悲觀。神父最終將地下室鑰匙交給小隊，託付眾人解決此事以讓父子與村長得以安息。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 場景三 -->
+  <div id="tab-s3-scene3" class="tab-content">
+    <div class="card">
+      <h2>場景三：地下墓室與多魯的人性考驗</h2>
+      <p><strong>地點：</strong> 教堂地下墓室</p>
+      <p><strong>登場人物：</strong> 小隊眾人、多魯（Doru）</p>
+
+      <div class="summary-box">
+        <h3>【場景總結】</h3>
+        <ul>
+          <li><strong>多魯的自白：</strong> 多魯講述自己與好友艾舍爾（Elza）受傳奇吸血鬼獵人<strong>範・里希滕醫生</strong>（化名學者艾拉里克）影響，率領 24 名青年進攻鴉閣城堡卻中計全軍覆沒；他被斯特拉德囚禁折磨三個月，被迫飲盡同伴鮮血並轉化為衍體，僅憑父親的聖徽勉強維持人性。</li>
+          <li><strong>最終抉擇：</strong> 多魯在鮮血誘惑下憑驚人意志守住人性，使聖徽重現聖光並退去獠牙利爪恢復人形，隨後主動請求眾人在他尚存人類意識時將他了結。隊伍雖因理念爆發激烈爭執，最終仍由瑪霖體面地結束了多魯的生命。</li>
+        </ul>
+      </div>
+
+      <h3>【時序記錄】</h3>
+      <div class="timeline">
+        <div class="timeline-item">1. 進入地下室前，眾人清點銀匕首、銀箭等裝備並翻閱對抗吸血鬼小冊子；伊斯馬克因不願讓伊莉娜再次面對吸血鬼而留在上方守候。</div>
+        <div class="timeline-item">2. 眾人沿階梯走下 15 尺進入潮濕的地下墓室，<strong>瑪霖</strong>敏銳發現深處天花板角落蜷縮著一個瘦削身影。年輕沙啞的聲音在黑暗中響起：「嚟殺我㗎系咪啊？」</div>
+        <div class="timeline-item">3. <strong>瑪霖</strong>果斷射出一支銀箭貫穿其肩膀，該男子痛苦哀號卻未反抗，如蜘蛛般從天花板爬下，露出蒼白沾灰的面容與胸前沾血的聖徽。</div>
+        <div class="timeline-item">4. <strong>阿榭爾</strong>擋在瑪霖身前爭取對話空間，<strong>雅律・琺珂</strong>試圖吹奏笛音施展法術卻險些刺激對方的瘋狂本能。多魯懇求眾人給他一分鐘面對鮮血誘惑的機會，證明自己仍保有作為「人」的意志。</div>
+        <div class="timeline-item">5. 在<strong>阿榭爾</strong>的鼓勵下，多魯自述往事：16 週前外國學者艾拉里克在村中擊退恐狼時暴露了傳奇獵人<strong>魯道夫・範・里希滕醫生</strong>的身份。多魯與吟遊詩人好友<strong>艾舍爾（Elza）</strong>集結 24 名青年迫使醫生帶路進攻鴉閣城堡，卻發現棺木是空的，全隊遭斯特拉德屠殺。</div>
+        <div class="timeline-item">6. 多魯透露艾舍爾也已變成吸血鬼衍體，並懇求小隊若前往瓦拉基，務必幫忙尋找他的未婚妻<strong>格特魯達（Gertruda）</strong>並帶她回家；<strong>瑪莎</strong>以劍尖輕觸聖徽，鄭重承諾會帶回消息。</div>
+        <div class="timeline-item">7. <strong>瑪莎</strong>使聖徽重新綻放刺眼聖光，象徵神明接納了多魯的執念。眾人解開束縛後，多魯全身劇烈抽搐、唾液直流，口誦晨曦之主禱詞與愛人之名（D6 檢定雖僅擲出 1 點，仍憑意志撐過考驗），最終收起利爪與獠牙，跪地恢復人類姿態。</div>
+        <div class="timeline-item">8. 多魯將恢復聖光的聖徽交託給眾人，請求在自己再次失控前了結生命。儘管<strong>雅律・琺珂</strong>與<strong>阿榭爾</strong>主張尊重其求生可能而與<strong>瑪霖</strong>產生理念衝突，最終<strong>瑪霖</strong>仍抱著朋友般的溫度，以匕首體面地終結了多魯，讓他以人類身份獲得解脫。</div>
+        <div class="timeline-item">9. <strong>雅律・琺珂</strong>將多魯的鮮血印在瑪霖身上作為警示；<strong>瑪莎</strong>行騎士禮並用白布為多魯整理遺容，眾人隨後將遺體與聖徽帶回上方交給神父。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 場景四 -->
+  <div id="tab-s3-scene4" class="tab-content">
+    <div class="card">
+      <h2>場景四：聖化葬禮與山坡上的時光寶盒</h2>
+      <p><strong>地點：</strong> 教堂後方墓地、村北羽毛花山坡</p>
+      <p><strong>登場人物：</strong> 小隊眾人、多納維奇神父、伊斯馬克、伊莉娜</p>
+
+      <div class="summary-box">
+        <h3>【場景總結】</h3>
+        <ul>
+          <li><strong>神力復甦：</strong> 多納維奇神父接回發光的聖徽，重獲晨曦之主神力，為科里安與多魯舉行正式的聖化安葬儀式，並贈予小隊法術知識與聖徽。</li>
+          <li><strong>路線與贈禮：</strong> 眾人採購地圖與口糧，並陪同伊莉娜前往村北山坡挖出童年時光寶盒；伊莉娜將一枚刻有「塔雅娜（Tatyana）」銘文的百年青金石銀手鐲贈予小隊，阿榭爾則埋入來自死亡之屋的 13 件紀念物。</li>
+        </ul>
+      </div>
+
+      <h3>【時序記錄】</h3>
+      <div class="timeline">
+        <div class="timeline-item">1. <strong>多納維奇神父</strong>接過重新發光的聖徽，淚流滿面地感謝瑪霖替他完成了身為神職人員與父親的艱難職責，並重獲神力。</div>
+        <div class="timeline-item">2. 眾人拿起鐵鏟在教堂後方墓地挖開墓穴，<strong>多納維奇神父</strong>誦念晨曦之主祈禱文，將前村長科里安與多魯正式聖化安葬。</div>
+        <div class="timeline-item">3. <strong>伊斯馬克</strong>、<strong>阿榭爾</strong>、<strong>瑪莎</strong>、<strong>瑪霖</strong>與<strong>雅律・琺珂</strong>先後致辭緬懷兩位逝者；<strong>伊莉娜</strong>亦在養父墓前立誓，會繼承父母的愛繼續幫助他人。</div>
+        <div class="timeline-item">4. 棺木入土之際，屋檐上的蝙蝠群朝鴉閣城堡方向飛去。神父除推薦瓦拉基外，亦提及西方<strong>克雷茲克鎮（Krezk）的聖馬可維亞修道院</strong>可作為庇護所，並將多魯留下的聖徽轉贈給瑪霖（同時玩家習得了 2 環法術《遺體防腐 / 溫柔安息（Gentle Repose）》）。</div>
+        <div class="timeline-item">5. 眾人返回村莊整裝，<strong>伊斯馬克</strong>說明前往瓦拉基的路線（沿舊斯凡利奇路經茨爾池至 T 字路口，建議在湖畔過夜切勿趕夜路），並為每人準備了 3 日份口糧；小隊亦採購了手繪地圖（求生檢定 +5）與額外口糧。</div>
+        <div class="timeline-item">6. <strong>雅律・琺珂</strong>與<strong>阿榭爾</strong>跟隨<strong>伊莉娜</strong>來到村北開滿白色羽毛花的山坡，協助她挖出幼時與養母埋下的時光寶盒，內有紫碗花吊墜、木雕護身符、壓花手帕及一枚青金石銀手鐲。</div>
+        <div class="timeline-item">7. <strong>伊莉娜</strong>透露這枚有數百年歷史的銀手鐲是養父母在森林撿到她時便戴在手上的，內側刻有「塔雅娜（Tatyana），願你能夠找到你光明的道路，願你在最黑暗之中找到光芒」；她對自身身世並無眷戀，決定將手鐲贈予小隊。</div>
+        <div class="timeline-item">8. <strong>阿榭爾</strong>突發奇想，將從死亡之屋帶出的雜物、蝙蝠糞與小種子（共 13 件物品）裝入新寶盒埋入原處，作為與這片土地結緣的浪漫紀念。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 場景五 -->
+  <div id="tab-s3-scene5" class="tab-content">
+    <div class="card">
+      <h2>場景五：迷霧行軍、搜救隊與孤狼</h2>
+      <p><strong>地點：</strong> 舊斯凡利奇路、伊夫利斯河畔森林</p>
+      <p><strong>登場人物：</strong> 小隊眾人、伊莉娜、村莊搜救隊（克蕾莎、哈雷沙等）</p>
+
+      <div class="summary-box">
+        <h3>【場景總結】</h3>
+        <ul>
+          <li><strong>遭遇搜救隊：</strong> 眾人行軍約一小時後遇到巴羅維亞村搜救隊，得知他們正奉伊斯馬克之命搜尋失蹤的格特魯達與蘭斯滕一家（父母與三名孩童），並獲警告森林中連花草樹木與狼群都可能是斯特拉德的眼線。</li>
+          <li><strong>擊殺野狼：</strong> 森林中一匹野狼尾隨小隊，瑪霖以銀箭將其一擊射殺；確認只是普通野狼後，為免引來狼群報復，眾人加快腳步離開。</li>
+        </ul>
+      </div>
+
+      <h3>【時序記錄】</h3>
+      <div class="timeline">
+        <div class="timeline-item">1. 團隊正式啟程（包含伊莉娜共五人），沿著濃霧蔓延的舊斯凡利奇路前進，一旁是黑色的伊夫利斯河，天空烏雲密布隨時可能降雨。</div>
+        <div class="timeline-item">2. 進入泥濘陰暗的森林道路後，<strong>瑪霖</strong>察覺林間異動並打出警戒手勢，霧中傳來粗啞女聲喝問眾人身份。</div>
+        <div class="timeline-item">3. 原來是巴羅維亞村的守衛<strong>克蕾莎</strong>、<strong>哈雷沙</strong>等人組成的搜救隊。在<strong>伊莉娜</strong>出面解釋（謊稱前往瓦拉基交涉）後，守衛放下戒心。</div>
+        <div class="timeline-item">4. 搜救隊透露他們正在尋找圍城後失蹤的<strong>格特魯達</strong>與<strong>蘭斯滕一家</strong>，並提醒眾人近期狼群猖獗、務必備好銀器，且森林中任何生物甚至植物都可能是斯特拉德的耳目。</div>
+        <div class="timeline-item">5. 繼續前行後，細雨飄落、萬籟俱寂，眾人發現一匹野狼在林間尾隨。<strong>瑪霖</strong>果斷拉弓射出銀箭（命中 14、傷害 13），一箭貫穿狼首將其釘在樹幹上。</div>
+        <div class="timeline-item">6. 眾人上前檢查確認這只是一匹普通野狼；<strong>雅律・琺珂</strong>原本想割些狼肉加菜，但在<strong>阿榭爾</strong>提醒狼肉又柴又臭且狼群報復心極強後，眾人決定不再停留，迅速趕路離開。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 場景六 -->
+  <div id="tab-s3-scene6" class="tab-content">
+    <div class="card">
+      <h2>場景六：絞刑架三岔路口與吸血鬼領主降臨</h2>
+      <p><strong>地點：</strong> 懸崖底部三岔路口（古老絞刑架與無名墓地）</p>
+      <p><strong>登場人物：</strong> 小隊眾人、伊莉娜、斯特拉德伯爵、艾舍爾（馬夫）、六隻恐狼</p>
+
+      <div class="summary-box">
+        <h3>【場景總結】</h3>
+        <ul>
+          <li><strong>領主現身：</strong> 吸血鬼領主斯特拉德・馮・扎羅維奇駕黑馬車現身，新任馬夫正是多魯失蹤的好友<strong>艾舍爾</strong>。斯特拉德準確叫出眾人名字，並坦承圍城與派遣衍體是為了懲戒巴羅維亞村的叛國之舉。</li>
+          <li><strong>三問交涉與脫身：</strong> 斯特拉德就「是否懲罰伊斯馬克」、「為何不立刻帶走伊莉娜」及「為何不殺死小隊」連發三問。阿榭爾與雅律先後以貴族禮儀與「獻上比叛軍更精彩的演出」說服領主；阿榭爾途中一度帶伊莉娜跳入冰冷河水逃生卻被林木藤蔓攔截。</li>
+          <li><strong>警告結尾：</strong> 斯特拉德寬恕小隊在死亡之屋殺死其僕人的罪過，允許眾人護送伊莉娜前往瓦拉基，但警告不得直接傷害他本人，隨後帶著六隻巨型恐狼離去，並在絞刑架上留下絞死幻影作為警告。</li>
+        </ul>
+      </div>
+
+      <h3>【時序記錄】</h3>
+      <div class="timeline">
+        <div class="timeline-item">1. 眾人抵達懸崖底部的三岔路口，寒風吹動一座古老絞刑架上的磨損繩索；對面立有 11 座無名小墳墓，路牌分別指向巴羅維亞村、茨爾池與瓦拉基。</div>
+        <div class="timeline-item">2. 濃霧中傳來馬車聲，兩匹噴吐寒氣的巨型黑馬拉著華麗馬車疾馳而至。馬夫跳下車門恭敬行禮，身披黑斗篷、胸佩紅寶石胸針、臉色蒼白的<strong>斯特拉德・馮・扎羅維奇伯爵</strong>步下馬車，<strong>伊莉娜</strong>見狀驚恐退縮、渾身發抖。</div>
+        <div class="timeline-item">3. 斯特拉德準確叫出<strong>雅律</strong>、<strong>瑪霖</strong>、<strong>瑪莎</strong>與<strong>阿榭爾</strong>的名字，讚賞眾人在死亡之屋展現的勇氣與同情心，並介紹身旁的馬夫正是已化為衍體的<strong>艾舍爾</strong>。</div>
+        <div class="timeline-item">4. 斯特拉德否認是他將眾人困在迷霧中，並傲慢地宣稱巴羅維亞人犯下叛國罪，派吸血鬼衍體教訓他們是「上位者的仁慈」，隨後向眾人提出三個問題：
+          <ul>
+            <li><strong>第一問（伊斯馬克的命運）：</strong> <strong>雅律・琺珂</strong>以「唯有經歷掙扎後的恐懼才有意義」勸說，斯特拉德同意看在伊莉娜的面子上暫時赦免伊斯馬克。</li>
+            <li><strong>第二問（為何不立刻帶走伊莉娜）：</strong> <strong>阿榭爾</strong>讚美領主的紳士風度，<strong>雅律</strong>則以「鳥兒需體驗自由才會心甘情願歸巢」作比，承諾會讓伊莉娜自願走進鴉閣城堡，斯特拉德遂答應允許伊莉娜離開此路口。</li>
+            <li><strong>第三問（入侵者為何能活命）：</strong> 面對領主殺機，<strong>阿榭爾</strong>試圖施法並拉著伊莉娜跳入冰冷的伊夫利斯河順流逃生，卻遭領主操控河岸樹藤死死纏住攔截（阿榭爾力竭檢定 17 掙脫，伊莉娜被樹藤送回岸邊）。</li>
+          </ul>
+        </div>
+        <div class="timeline-item">5. 危急之際，<strong>雅律・琺珂</strong>站出來以「遊戲人」的身份向領主致意，承諾小隊將為沉眠已久的伯爵獻上一場遠比範・里希滕醫生和叛軍更有趣的主角演出。</div>
+        <div class="timeline-item">6. 斯特拉德被說服，宣布原諒眾人在死亡之屋終結其僕人（私生子）的罪過，並承諾只要眾人不直接對他本人採取敵對行動，便不會阻止他們前往瓦拉基。</div>
+        <div class="timeline-item">7. 斯特拉德從容登上馬車，六隻如老虎般巨大的恐狼從車頂躍下隨行離去。馬車消失後，<strong>瑪霖</strong>誓言絕不向吸血鬼低頭，話音剛落，空無一人的絞刑架上竟浮現出<strong>瑪霖</strong>自己被絞死的恐怖幻影——在瑪霖的憤怒咆哮聲中幻影消散，Session 3 至此告一段落。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: NPC圖鑑 - 死亡之屋 -->
+  <div id="tab-npc-house" class="tab-content">
+    <div class="card">
+      <h2>NPC 圖鑑 ── 死亡之屋 (Death House)</h2>
+      <div class="grid-2">
+        <div class="npc-card">
+          <h3>羅斯・杜斯特 (Rose Durst)</h3>
+          <span class="tag">長女靈魂</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景一</p>
+          <p><strong>外貌特徵：</strong> 小女孩幽靈狀態，聲音清脆而略帶哀傷。</p>
+          <p><strong>當前態度：</strong> 友善、依戀玩家（附身於瑪霖身上），渴望靈魂獲得解脫。</p>
+          <p><strong>背景線索：</strong> 死亡之屋男主人與女主人的親生長女。生前被邪教父母困於閣樓飢餓致死。其靈魂陪伴眾人走出大宅，最終願望是將骸骨安葬於家鄉的風車磨坊旁。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>霍恩・杜斯特 (Thorn Durst)</h3>
+          <span class="tag">幼子靈魂</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景一</p>
+          <p><strong>外貌特徵：</strong> 抱著絨毛玩具的小男孩幽靈。</p>
+          <p><strong>當前態度：</strong> 膽小、依附姐姐與玩家。</p>
+          <p><strong>背景線索：</strong> 杜斯特家族的小兒子，與姐姐羅斯一同被鎖在閣樓餓死。靈魂與姐姐一同得到眾人的接納與安葬。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>私生子嬰兒 / 瓦爾特 (Walter Durst)</h3>
+          <span class="tag">私生子 / 怪物核心</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景一 (提及)</p>
+          <p><strong>外貌特徵：</strong> 嬰兒遺骨，生前曾被邪教儀式扭曲為大宅地底的巨型肉塊怪物。</p>
+          <p><strong>當前態度：</strong> 已解脫（已被眾人終結怪物形態）。</p>
+          <p><strong>背景線索：</strong> 男主人與保姆出軌所生的私生子。死後被邪教力量改變為吞噬無辜者的怪獸。眾人終結了其怪物形態，並將其遺骨與兄姐一同安葬。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: NPC圖鑑 - 巴羅維亞村 -->
+  <div id="tab-npc-village" class="tab-content">
+    <div class="card">
+      <h2>NPC 圖鑑 ── 巴羅維亞村 (Village of Barovia)</h2>
+      <div class="grid-2">
+        <div class="npc-card">
+          <h3>克蕾莎 (Kresa)</h3>
+          <span class="tag">村莊守衛</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景五；第三次團 (Session 3) - 場景五</p>
+          <p><strong>外貌特徵：</strong> 負責村莊戒備與搜救的守衛，語氣粗啞警惕。</p>
+          <p><strong>當前態度：</strong> 對外來者曾高度戒備，經伊莉娜說明後放行。</p>
+          <p><strong>背景線索：</strong> 圍城後參與巴羅維亞村搜救隊，搜尋失蹤的格特魯達與蘭斯滕一家，並提醒森林中狼群與花草樹木皆可能是斯特拉德的眼線。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>伊斯馬克·科利亞諾維奇 (Ismark Kolyanovich)</h3>
+          <span class="tag">村長之子</span> <span class="tag">新任村長</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景五、六、七；第三次團 (Session 3) - 場景一、二、四</p>
+          <p><strong>外貌特徵：</strong> 佩劍戰士，經歷圍城與喪父後神情疲憊而沉穩。</p>
+          <p><strong>當前態度：</strong> 信任並倚重小隊，肩負守護村莊與伊莉娜的責任。</p>
+          <p><strong>背景線索：</strong> 前村長科里安被處決後接任新村長，託付小隊安葬父親、前往茨爾池接受伊娃夫人占卜，並護送伊莉娜前往瓦拉基鎮的聖安德拉爾教堂避難。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>科里安·印第洛維奇 (Kolyan Indirovich)</h3>
+          <span class="tag">巴羅維亞前村長</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景七；第三次團 (Session 3) - 場景一、四 (安葬)</p>
+          <p><strong>外貌特徵：</strong> 伊斯馬克的父親與伊莉娜的養父。</p>
+          <p><strong>當前態度：</strong> 已逝，於教堂後方墓地完成聖化安葬。</p>
+          <p><strong>背景線索：</strong> 在不死者大軍圍城後遭斯特拉德下令處決以懲戒叛軍；遺體由小隊護送至教堂並由恢復神力的多納維奇神父主持聖化葬禮。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>伊莉娜·科里亞諾維奇 (Ireena Kolyana)</h3>
+          <span class="tag">村長養女</span> <span class="tag">紅髮女子</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景七；第三次團 (Session 3) - 場景一、二、四、五、六</p>
+          <p><strong>外貌特徵：</strong> 紅髮女子，頸間留有斯特拉德烙下的兩個齒孔印記。</p>
+          <p><strong>當前態度：</strong> 畏懼斯特拉德，信任小隊並隨行前往瓦拉基。</p>
+          <p><strong>背景線索：</strong> 童年時光寶盒中保存著數百年歷史的青金石銀手鐲，內側刻有給「塔雅娜（Tatyana）」的父母祝禱；她將手鐲贈予小隊，並立誓繼承父母的愛幫助他人。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>帕里溫普爾 (Parriwimple)</h3>
+          <span class="tag">村民</span> <span class="tag">戰神</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景六 (提及)；第三次團 (Session 3) - 場景二</p>
+          <p><strong>外貌特徵：</strong> 身形高大近三米，村中稱為「戰神」。</p>
+          <p><strong>當前態度：</strong> 關心多納維奇神父狀況並協助提供教堂鑰匙。</p>
+          <p><strong>背景線索：</strong> 圍城後多納維奇神父將自己反鎖在教堂內，帕里溫普爾送麵包時發現神父多日未眠未浴且遺失聖徽，遂交出舅父留下的教堂鑰匙。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>比爾德拉斯·坎特米爾 (Bildrath Cantemir)</h3>
+          <span class="tag">雜貨店老闆</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景六</p>
+          <p><strong>外貌特徵：</strong> 身材矮小、頭髮油膩灰白、穿著補丁舊衣。</p>
+          <p><strong>當前態度：</strong> 悲憤、絕望，對伊斯馬克與抗爭抱持怨恨。</p>
+          <p><strong>背景線索：</strong> 巴羅維亞村雜貨店老闆。因妹妹瑪爾塔一家受伊斯馬克鼓舞留守而未逃離，家人於不死生物襲擊中遭遇悲劇。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>瑪麗 (Mary)</h3>
+          <span class="tag">村婦</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景六</p>
+          <p><strong>外貌特徵：</strong> 衣服破爛、雙眼充血發紅的婦人。</p>
+          <p><strong>當前態度：</strong> 焦急崩潰，懇求尋找失蹤的女兒。</p>
+          <p><strong>背景線索：</strong> 格特魯達的母親，女兒自前一晚失蹤，懷疑她獨自前往瓦拉基。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>格特魯達 (Gertruda)</h3>
+          <span class="tag">瑪麗之女</span> <span class="tag">失蹤者</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景六 (提及)；第三次團 (Session 3) - 場景三、五 (提及)</p>
+          <p><strong>外貌特徵：</strong> 多魯的未婚妻，瑪麗的女兒。</p>
+          <p><strong>當前態度：</strong> 圍城後下落不明。</p>
+          <p><strong>背景線索：</strong> 多魯在地下室臨終前懇求小隊若前往瓦拉基務必尋找格特魯達並帶她回家；村莊搜救隊亦在尋找她與蘭斯滕一家。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>阿蓮卡 (Alenka)</h3>
+          <span class="tag">暴民領頭者</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景七</p>
+          <p><strong>外貌特徵：</strong> 村長宅邸外煽動群眾的婦人。</p>
+          <p><strong>當前態度：</strong> 偏激、迷信獻祭能換取平安。</p>
+          <p><strong>背景線索：</strong> 主張交出伊莉娜向吸血鬼獻祭以換取村莊安全，後在小隊與科里安勸說下散去。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: NPC圖鑑 - 其他相關人物 -->
+  <div id="tab-npc-others" class="tab-content">
+    <div class="card">
+      <h2>NPC 圖鑑 ── 其他相關人物</h2>
+      <div class="grid-2">
+        <div class="npc-card">
+          <h3>多魯 (Doru)</h3>
+          <span class="tag">牧師之子</span> <span class="tag">吸血鬼衍體</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景六 (提及)；第三次團 (Session 3) - 場景二、三、四</p>
+          <p><strong>外貌特徵：</strong> 面容蒼白沾灰的年輕男子，胸前佩帶沾血聖徽，一度顯露獠牙與利爪。</p>
+          <p><strong>當前態度：</strong> 拼死守住人性，恢復人形後請求小隊了結生命以獲解脫。</p>
+          <p><strong>背景線索：</strong> 16 週前與艾舍爾隨範・里希滕醫生（艾拉里克）率 24 名青年進攻鴉閣城堡卻遭屠殺，被囚禁折磨三個月後化為吸血鬼衍體；在聖徽重現聖光並恢復人形後由瑪霖體面送別，於教堂後方墓地聖化安葬。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>多納維奇神父 (Donavich)</h3>
+          <span class="tag">巴羅維亞村牧師</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 提及；第三次團 (Session 3) - 場景二、三、四</p>
+          <p><strong>外貌特徵：</strong> 長期自囚於破敗教堂、多日未眠未浴的神職人員。</p>
+          <p><strong>當前態度：</strong> 接回發光聖徽後重獲晨曦之主神力，對小隊深表感激。</p>
+          <p><strong>背景線索：</strong> 多魯的父親。六天前見兒子化為衍體逃回，忍痛將其關入地下室並自此失去神力；小隊解決地下室危機後，神父為科里安與多魯主持聖化葬禮，並推薦克雷茲克鎮的聖馬可維亞修道院。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>艾舍爾 (Elza)</h3>
+          <span class="tag">吟遊詩人</span> <span class="tag">吸血鬼衍體 / 馬夫</span>
+          <p><strong>登場場景：</strong> 第三次團 (Session 3) - 場景三 (提及)、場景六</p>
+          <p><strong>外貌特徵：</strong> 已轉化為吸血鬼衍體，擔任斯特拉德黑馬車的馬夫。</p>
+          <p><strong>當前態度：</strong> 聽從斯特拉德差遣，於馬車旁恭敬行禮。</p>
+          <p><strong>背景線索：</strong> 多魯的好友，曾一同參與進攻鴉閣城堡的行動；在絞刑架三岔路口隨斯特拉德馬車現身。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>瑪爾塔、德拉戈米爾、帕里溫普</h3>
+          <span class="tag">比爾德拉斯的親人</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景六 (提及)</p>
+          <p><strong>外貌特徵：</strong> 瑪爾塔為比爾德拉斯之妹，德拉戈米爾為其夫，帕里溫普為兩人之子。</p>
+          <p><strong>當前態度：</strong> 瑪爾塔與德拉戈米爾於不死生物襲擊中遭遇不幸。</p>
+          <p><strong>背景線索：</strong> 受伊斯馬克演說鼓舞選擇留守巴羅維亞村。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>伊斯馬克·安東諾維奇 (Ismark Antonovich)</h3>
+          <span class="tag">歷史傳奇戰士</span> <span class="tag">前村長</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景五 (雕像/提及)</p>
+          <p><strong>外貌特徵：</strong> 中央廣場石雕像，標記 618年-662年 B.C.。</p>
+          <p><strong>當前態度：</strong> 村莊歷史上的傳奇人物。</p>
+          <p><strong>背景線索：</strong> 伊斯馬克的曾祖父，曾擊敗十多隻吸血鬼，於四十四歲時戰死。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: NPC圖鑑 - 提及的重要人物 -->
+  <div id="tab-npc-mentioned" class="tab-content">
+    <div class="card">
+      <h2>NPC 圖鑑 ── 提及的重要人物</h2>
+      <div class="grid-2">
+        <div class="npc-card">
+          <h3>斯特拉德・馮・扎羅維奇 (Strahd von Zarovich)</h3>
+          <span class="tag">吸血鬼領主</span> <span class="tag">鴉閣城堡主人</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 貫穿全場 (提及)；第三次團 (Session 3) - 場景一、二、三、六</p>
+          <p><strong>外貌特徵：</strong> 臉色蒼白，身披黑斗篷、胸佩紅寶石胸針，駕巨型黑馬車並有六隻恐狼隨行。</p>
+          <p><strong>當前態度：</strong> 傲慢且充滿戲謔，暫允小隊護送伊莉娜前往瓦拉基，但警告不得直接傷害他本人。</p>
+          <p><strong>背景線索：</strong> 鴉閣城堡統治者。處決科里安並標記伊莉娜；在絞刑架三岔路口提出三問，最終被雅律以「獻上比叛軍更有趣的演出」說服而放行，臨走前在絞刑架留下絞死幻影警告。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>魯道夫・範・里希滕醫生 (Dr. Rudolph van Richten)</h3>
+          <span class="tag">傳奇吸血鬼獵人</span> <span class="tag">化名艾拉里克</span>
+          <p><strong>登場場景：</strong> 第三次團 (Session 3) - 場景三 (提及)</p>
+          <p><strong>外貌特徵：</strong> 曾以「外國學者艾拉里克」身分在巴羅維亞村現身。</p>
+          <p><strong>當前態度：</strong> 動向未明。</p>
+          <p><strong>背景線索：</strong> 16 週前在村中擊退恐狼時暴露身分，遭多魯與艾舍爾集結 24 名青年迫使帶路進攻鴉閣城堡。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>拉哈丁 (Rahadin)</h3>
+          <span class="tag">深色皮膚精靈</span> <span class="tag">吸血鬼使者</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景六 (提及)</p>
+          <p><strong>外貌特徵：</strong> 深色皮膚的精靈。</p>
+          <p><strong>當前態度：</strong> 代表領主下達最後通牒。</p>
+          <p><strong>背景線索：</strong> 於革命軍失蹤後三日到村莊宣告九十日期限。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>伊娃夫人 (Madam Eva)</h3>
+          <span class="tag">維斯坦尼亞先知</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景四、五 (提及)；第三次團 (Session 3) - 場景一、四 (提及)</p>
+          <p><strong>外貌特徵：</strong> 位於茨爾池（Tser Pool）的先知。</p>
+          <p><strong>當前態度：</strong> 關鍵占卜指引者。</p>
+          <p><strong>背景線索：</strong> 伊斯馬克託付小隊離村時順道前往茨爾池接受伊娃夫人占卜。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>瓦爾加斯·瓦拉科維奇男爵 (Baron Vargas Vallakovich)</h3>
+          <span class="tag">瓦拉基重要人物</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景七 (提及)</p>
+          <p><strong>外貌特徵：</strong> 瓦拉基鎮重要人物。</p>
+          <p><strong>當前態度：</strong> 科里安介紹信的接洽對象之一。</p>
+          <p><strong>背景線索：</strong> 位於瓦拉基鎮，為前村長信件提及的當地要人。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>菲奧娜·瓦赫特夫人 (Lady Fiona Wachter)</h3>
+          <span class="tag">瓦拉基重要人物</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景七 (提及)</p>
+          <p><strong>外貌特徵：</strong> 瓦拉基鎮重要人物。</p>
+          <p><strong>當前態度：</strong> 科里安介紹信的接洽對象之一。</p>
+          <p><strong>背景線索：</strong> 位於瓦拉基鎮，為前村長信件提及的當地要人。</p>
+        </div>
+
+        <div class="npc-card">
+          <h3>德米特里·克雷茲科夫 (Dmitri Krezkov)</h3>
+          <span class="tag">克雷茲克鎮長</span>
+          <p><strong>登場場景：</strong> 第一次團 (Session 1) - 場景七 (提及)</p>
+          <p><strong>外貌特徵：</strong> 克雷茲克鎮長。</p>
+          <p><strong>當前態度：</strong> 科里安介紹信的接洽對象之一。</p>
+          <p><strong>背景線索：</strong> 位於克雷茲克鎮，為前村長信件提及的當地要人。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var mainNavBtns = document.querySelectorAll('.main-nav-btn');
+    var subNavs = document.querySelectorAll('.sub-nav');
+    var subNavBtns = document.querySelectorAll('.sub-nav-btn');
+    var tabContents = document.querySelectorAll('.tab-content');
+
+    mainNavBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var targetMenuId = this.getAttribute('data-menu');
+        mainNavBtns.forEach(function(b) { b.classList.remove('active'); });
+        this.classList.add('active');
+
+        subNavs.forEach(function(s) { s.classList.remove('active'); });
+        var targetSubNav = document.getElementById(targetMenuId);
+        if (targetSubNav) {
+          targetSubNav.classList.add('active');
+          var firstSubBtn = targetSubNav.querySelector('.sub-nav-btn');
+          if (firstSubBtn) {
+            firstSubBtn.click();
+          }
+        }
+      });
+    });
+
+    subNavBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var targetTabId = this.getAttribute('data-tab');
+        var currentSubNav = this.closest('.sub-nav');
+        if (currentSubNav) {
+          currentSubNav.querySelectorAll('.sub-nav-btn').forEach(function(b) { b.classList.remove('active'); });
+        }
+        this.classList.add('active');
+
+        tabContents.forEach(function(c) { c.classList.remove('active'); });
+        var targetContent = document.getElementById(targetTabId);
+        if (targetContent) {
+          targetContent.classList.add('active');
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
